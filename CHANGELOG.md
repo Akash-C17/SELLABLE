@@ -32,6 +32,8 @@ on PyPI as `sellable-mcp`.
 - The `price_inr` column of a merchant CSV accepts prices such as `₹1,299` and `1,29,999.50`. A misplaced comma, as in `0,500`, is refused (#387, by [Aniketchavan7](https://github.com/Aniketchavan7)).
 - Both Python clients and the TypeScript client can filter a search by category, maximum price and number of results, and list the orders of one mission (#403, by [Princeg0210](https://github.com/Princeg0210)).
 - A table of all `SELLABLE_` environment variables (#408, by [surya57596](https://github.com/surya57596)).
+- Checkout Studio says how many times the agent called `place_order`, also in the downloaded result (#430, by [flaviomartil](https://github.com/flaviomartil)).
+- `--budget` of `mission new` and `sellable-merchant` accepts amounts such as `₹2,000` and `1,00,000`. A misplaced comma is refused (#436, by [BlaZe08-Dev](https://github.com/BlaZe08-Dev)).
 
 ### Changed
 - The HTTP server speaks HTTP/1.1, so a client can reuse one connection for several requests (#104, by [Meenu55](https://github.com/Meenu55)).
@@ -87,9 +89,15 @@ on PyPI as `sellable-mcp`.
 - `Client` and `AsyncClient` give the same error for the same problem, and the token does not appear in it (#402, by [Aniketchavan7](https://github.com/Aniketchavan7)).
 - The website endpoints answer 403 to a blocked origin without counting it towards the rate limit, and a 429 answer includes `Retry-After` (#398, by [kushagraks-io](https://github.com/kushagraks-io)).
 - A price with a huge exponent in a store import, such as `1e999999`, gives the usual price error (#125, by [25bai71128](https://github.com/25bai71128)).
+- The merchant service says what is wrong with a refused request. It sends `Allow` for `GET /mcp`, `WWW-Authenticate` with a 401 and 413 for a body over 64 KB (#392, by [AryanCodes352](https://github.com/AryanCodes352)).
+- A wrong cell in a merchant CSV names its row and column, and spaces around `stock` and `price_paise` are ignored (#388, by [yashdagar56](https://github.com/yashdagar56)).
+- `propose_purchase` says which field is wrong when it refuses a request (#396), and `sellable-merchant` explains a missing CSV file, a folder in its place and a file given as `--data` (#435, both by [anshpratapsinghtomar02](https://github.com/anshpratapsinghtomar02)).
+- The merchant review page opened as `localhost` names the address to open instead of showing a blank page (#438, by [anshpratapsinghtomar02](https://github.com/anshpratapsinghtomar02)).
 
 ### Security
 - `sellable-mcp serve --http` on an address other than `127.0.0.1` or `localhost` needs a token of at least 32 ASCII characters. If yours is shorter, create a new one with `openssl rand -hex 24` before you upgrade (#331, by [mourya-2007](https://github.com/mourya-2007)).
+- `sellable-mcp check` refuses a store address with a user name or password without printing them (#432, by [aplatogg](https://github.com/aplatogg)).
+
 
 ## [2.5.1] - 2026-12-26
 
