@@ -208,6 +208,47 @@ def test_initialize_refuses_case_insensitive_category_overlap():
         merchant.initialize(products, 1000, [" Office"], ["office "], 24)
 
 
+@pytest.mark.parametrize("send_wrong_host,send_wrong_origin", [
+    (True, False),
+    (False, True),
+    (True, True),
+])
+def test_get_root_with_wrong_host_or_origin_explains_expected_address(
+    send_wrong_host, send_wrong_origin
+):
+    import http.client
+    import threading
+
+    with merchant.ThreadingHTTPServer(("127.0.0.1", 0), merchant.Handler) as httpd:
+        port = httpd.server_port
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.putrequest("GET", "/", skip_host=True)
+            conn.putheader("Host", f"localhost:{port}" if send_wrong_host else f"127.0.0.1:{port}")
+            if send_wrong_origin:
+                conn.putheader("Origin", "https://evil.example")
+            conn.endheaders()
+            resp = conn.getresponse()
+            body = resp.read().decode("utf-8")
+            assert resp.status == 403
+            assert f"http://127.0.0.1:{port}/" in body
+            assert "localhost" not in body
+            assert "evil.example" not in body
+
+            conn.putrequest("POST", "/mcp", skip_host=True)
+            conn.putheader("Host", f"localhost:{port}")
+            conn.putheader("Content-Length", "0")
+            conn.endheaders()
+            post_resp = conn.getresponse()
+            assert post_resp.status == 403
+            assert post_resp.read() == b""
+            conn.close()
+        finally:
+            httpd.shutdown()
+
+
 def test_main_rejects_missing_csv_and_folder_paths_without_os_errors(monkeypatch, capsys, tmp_path):
     missing = str(tmp_path / "nofile.csv")
     err_missing = run_main(monkeypatch, capsys, tmp_path, "csv", missing, "--allow", "office")
