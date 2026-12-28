@@ -79,6 +79,7 @@ on PyPI as `sellable-mcp`.
 - `sellable-merchant` gives a clear error for a port number that is out of range (#324, by [honeysharma2008](https://github.com/honeysharma2008)).
 - The screenshots in the package README also load on PyPI (#114, by [zaiduuxd](https://github.com/zaiduuxd)).
 - `sellable-merchant` ignores spaces around the categories in `--allow` and `--forbid` (#390) and counts a repeated one once (#391, both by [leofratu](https://github.com/leofratu)). A data folder that was created with a repeated category does not open any more, so start with a new folder.
+- `sellable-merchant` accepts CSV column names in capitals or with spaces around them, and says when the file is empty. Two columns with the same name are refused (#385, by [CtrlAltDefeat21](https://github.com/CtrlAltDefeat21)).
 - `sellable-mcp check` says that the store address is missing when it is empty (#394, by [leofratu](https://github.com/leofratu)).
 - `orders get`, `orders --mission` and `audit log --mission` ignore spaces around the ID (#393, by [A2wkiller](https://github.com/A2wkiller)).
 - `sellable-mcp serve --http` refuses a `SELLABLE_TRUSTED_PROXY_HOPS` value that is not a whole number (#399, by [A2wkiller](https://github.com/A2wkiller)).
