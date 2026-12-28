@@ -1545,16 +1545,26 @@ def test_cli_audit_log_refuses_blank_mission_filter(tmp_path, mission):
 
 def test_doctor_fresh_home_runs_and_reports_all_checks(tmp_path):
     r = cli(tmp_path, "doctor")
-    assert r.returncode != 0, r.stderr
+    assert r.returncode == 0, r.stderr
     assert "Traceback" not in r.stderr
     assert "SELLABLE MCP Doctor" in r.stdout
     assert "[PASS] Python version:" in r.stdout
     assert "[PASS] Package version:" in r.stdout
     assert f"[PASS] SELLABLE_HOME: {tmp_path}" in r.stdout
     assert "[PASS] SELLABLE_HOME is writable" in r.stdout
-    assert "[FAIL] Signing key missing" in r.stdout
+    assert "[PASS] Signing key: none yet" in r.stdout
     assert "[PASS] Active missions: 0" in r.stdout
     assert "[PASS] Audit verification passed" in r.stdout
+    assert "Overall status: HEALTHY" in r.stdout
+    assert not (tmp_path / "key").exists()
+
+
+def test_doctor_reports_a_lost_signing_key(tmp_path):
+    assert cli(tmp_path, "mission", "new", "--budget", "100", "--category", "books").returncode == 0
+    (tmp_path / "key").unlink()
+    r = cli(tmp_path, "doctor")
+    assert r.returncode == 1, r.stderr
+    assert "[FAIL] Signing key missing" in r.stdout
     assert "Overall status: UNHEALTHY" in r.stdout
 
 

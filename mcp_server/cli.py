@@ -306,13 +306,17 @@ def _doctor() -> int:
         failures += 1
 
     # Check 4: Signing key (existence only, never contents)
-    key = None
+    key, new_install = None, False
     try:
         key = store.key(create=False)
+        # The first mission creates the key, so a new installation has none yet.
+        new_install = key is None and not store.missions()
     except Exception:
-        key = None
+        pass
     if key is not None:
         print("[PASS] Signing key exists")
+    elif new_install:
+        print("[PASS] Signing key: none yet, `sellable-mcp mission new` creates it")
     else:
         print("[FAIL] Signing key missing")
         failures += 1
