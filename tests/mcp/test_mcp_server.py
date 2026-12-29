@@ -114,6 +114,18 @@ def test_cli_mission_intent_uses_default_for_blank_input(tmp_path, intent, expec
     assert json.loads(result.stdout)["intent"] == expected
 
 
+def test_cli_mission_intent_limit_accepts_500_and_refuses_501(tmp_path):
+    refused = cli(tmp_path, "mission", "new", "--budget", "500", "--category", "books", "--intent", "x" * 501)
+    assert refused.returncode == 2
+    assert "--intent" in refused.stderr and "500" in refused.stderr
+    assert not (tmp_path / "missions.json").exists()
+    assert not (tmp_path / "audit.jsonl").exists()
+
+    accepted = cli(tmp_path, "mission", "new", "--budget", "500", "--category", "books", "--intent", "x" * 500)
+    assert accepted.returncode == 0, accepted.stderr
+    assert json.loads(accepted.stdout)["intent"] == "x" * 500
+
+
 def test_cli_mission_new_deduplicates_categories_and_forbid_in_order(tmp_path):
     r = cli(
         tmp_path,

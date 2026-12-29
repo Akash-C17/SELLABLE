@@ -399,6 +399,9 @@ def _local(ap: argparse.ArgumentParser, a: argparse.Namespace) -> int:
         from mcp_server.server import _inr
         budget_paise = int(paise)
         amount = _inr(budget_paise).removesuffix(".00")
+        max_intent_chars = 500
+        if a.intent and len(a.intent) > max_intent_chars:
+            ap.error(f"--intent must be at most {max_intent_chars} characters")
         intent = (a.intent if a.intent and a.intent.strip() else
                   f"Buy {', '.join(categories)} items within {amount}")
         rec = store.new_mission(intent=intent, budget_paise=budget_paise,
