@@ -1109,6 +1109,7 @@ def test_cli_mission_new_refuses_unusable_missions(tmp_path, args, message):
 @pytest.mark.parametrize("budget, paise", [
     ("2000", 200_000), ("2000.5", 200_050), ("2000.55", 200_055),
     ("₹2,000", 200_000), ("2,000", 200_000), ("1,00,000", 10_000_000),
+    ("9" * 26 + ".99", int("9" * 28)),
 ])
 def test_cli_mission_new_accepts_rupee_formatted_budget(tmp_path, budget, paise):
     r = cli(tmp_path, "mission", "new", "--budget", budget, "--category", "books")
@@ -1118,7 +1119,7 @@ def test_cli_mission_new_accepts_rupee_formatted_budget(tmp_path, budget, paise)
 
 @pytest.mark.parametrize("budget", [
     "2,00", "0,500", "1,2", "₹-500", "abc",
-    "2000.555", "2000.554", "1e3", "1E2", "0.001", "10_000",
+    "2000.555", "2000.554", "1e3", "1E2", "0.001", "10_000", "9" * 27,
 ])
 def test_cli_mission_new_refuses_malformed_budget(tmp_path, budget):
     r = cli(tmp_path, "mission", "new", "--budget", budget, "--category", "books")

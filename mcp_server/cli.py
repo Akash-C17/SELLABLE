@@ -20,7 +20,6 @@
 from __future__ import annotations
 
 import argparse
-from decimal import Decimal, InvalidOperation
 import json
 import math
 import os
@@ -29,6 +28,7 @@ import re
 import shutil
 import sys
 import time
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from mcp_server import sources, store
@@ -64,8 +64,9 @@ def _budget(value: str) -> Decimal:
     """argparse type for --budget: plain rupees (at most two decimals), or ₹ and commas grouped as in a CSV price."""
     try:
         cleaned = sources._parse_csv_price_inr(value.strip(), "--budget")
-        if not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", cleaned):
-            raise ValueError("budget must have at most two decimal places")
+        # 26 digits plus 2 decimals fit Decimal's default 28-digit precision, so * 100 never rounds.
+        if not re.fullmatch(r"[0-9]{1,26}(?:\.[0-9]{1,2})?", cleaned):
+            raise ValueError("budget must be whole paise")
         amount = Decimal(cleaned)
         if not amount.is_finite():
             raise ValueError("budget must be finite")
