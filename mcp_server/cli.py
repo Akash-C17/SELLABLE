@@ -20,10 +20,12 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 import json
 import math
 import os
 import platform
+import re
 import shutil
 import sys
 import time
@@ -58,11 +60,17 @@ def _audit_limit(value: str) -> int:
     return n
 
 
-def _budget(value: str) -> float:
-    """argparse type for --budget: plain rupees, or ₹ and commas grouped as in a CSV price."""
+def _budget(value: str) -> Decimal:
+    """argparse type for --budget: plain rupees (at most two decimals), or ₹ and commas grouped as in a CSV price."""
     try:
-        return float(sources._parse_csv_price_inr(value.strip(), "--budget"))
-    except ValueError:
+        cleaned = sources._parse_csv_price_inr(value.strip(), "--budget")
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", cleaned):
+            raise ValueError("budget must have at most two decimal places")
+        amount = Decimal(cleaned)
+        if not amount.is_finite():
+            raise ValueError("budget must be finite")
+        return amount
+    except (ValueError, InvalidOperation):
         raise argparse.ArgumentTypeError(
             f"--budget must be an amount in rupees such as 2000 or ₹2,000, got {value!r}") from None
 
@@ -381,14 +389,14 @@ def _local(ap: argparse.ArgumentParser, a: argparse.Namespace) -> int:
             verb = "is" if len(overlap) == 1 else "are"
             ap.error(f"{', '.join(overlap)} {verb} both allowed and forbidden")
         paise = a.budget * 100
-        if not math.isfinite(paise) or round(paise) < 1:
+        if not paise.is_finite() or paise < 1:
             ap.error("--budget must be a positive number of rupees")
         if not math.isfinite(a.hours * 3600) or a.hours <= 0:
             ap.error("--hours must be a positive number")
         if a.hours * 3600 < 1:
             ap.error("--hours must be at least 1 second (1/3600 hour)")
         from mcp_server.server import _inr
-        budget_paise = round(paise)
+        budget_paise = int(paise)
         amount = _inr(budget_paise).removesuffix(".00")
         intent = (a.intent if a.intent and a.intent.strip() else
                   f"Buy {', '.join(categories)} items within {amount}")
